@@ -1,96 +1,83 @@
 # VYNORA Campus+ Production Deployment
 
-## Architecture
+> **Release gate:** This file is general operational guidance, not proof of configured
+> production settings. See [RC1 deployment readiness](./RC1_DEPLOYMENT_READINESS.md)
+> for the evidence-based assessment, unverified provider settings, and current blockers.
 
-- Frontend: Vite/React deployed on Vercel.
-- Backend: Express and Socket.IO deployed on Render.
-- Database: MongoDB/Mongoose.
-- Frontend API rewrites point to the existing Render backend.
+## Repository layout and build
 
-## Vercel environment variables
+- One root `package.json` manages the React/Vite frontend and Express/Socket.IO backend.
+- Frontend source is in `src/`; build output is `dist/`.
+- Backend entry point is `server/index.mjs`.
+- Vercel build command: `npm run build`; output: `dist`.
+- Render start command: `npm start`; service root: repository root.
+- The project has no Render manifest. Confirm actual Vercel and Render dashboard settings
+  before changing production configuration.
 
-Set only if overriding the existing Render backend:
+## Vercel
 
-- `VITE_API_URL=https://<render-host>/api/v1`
-- `VITE_SOCKET_URL=https://<render-host>`
+Production frontend code requires the build-time variable names `VITE_API_URL` and
+`VITE_SOCKET_URL`. Confirm the correct API/Socket.IO hosts and variable scopes before
+setting them. These values are public in the browser bundle; never put secrets in `VITE_*`.
 
-The frontend must not contain MongoDB credentials, SMTP passwords, session secrets, or Google client secrets.
+The checked-in `vercel.json` currently rewrites `/api/v1/*` and `/api/*` to
+`https://vynoracampus-2.onrender.com`. Verify that host is the intended backend before
+relying on or changing the rewrite. The API client requires `VITE_API_URL` in production.
 
-## Render environment variables
+## Render and backend environment
 
-Required:
+The code reads these operational variable names:
 
-- `NODE_ENV=production`
-- `PORT=<host-assigned-port-or-8787>`
-- `CLIENT_URL=https://<vercel-host>`
-- `MONGODB_URI=replace-with-your-mongodb-connection-string
-- `SESSION_SECRET=replace-with-a-random-session-secret
-- `JWT_SECRET=replace-with-a-random-jwt-secret
-- `ADMIN_BOOTSTRAP_KEY=replace-with-a-unique-bootstrap-key
+- `NODE_ENV` (set to `production` for secure cookies and HSTS)
+- `PORT` (provided by the host)
+- `CLIENT_URL` (one exact frontend origin allowed in production)
+- `MONGODB_URI` (must point to the approved database; source otherwise falls back to local MongoDB)
+- `GOOGLE_CLIENT_ID` (if Google authentication is enabled)
+- `EMAIL_PROVIDER`; for SMTP, `SMTP_HOST`, `SMTP_FROM`, and optionally `SMTP_PORT`,
+  `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASSWORD`
 
-Optional SMTP:
+Set secret values only in the hosting provider's secret manager. Names shown in
+`.env.example` but not read by runtime source must not be treated as required without
+independent verification.
 
-- `EMAIL_PROVIDER=smtp`
-- `SMTP_HOST=<smtp-host>`
-- `SMTP_PORT=587`
-- `SMTP_SECURE=false`
-- `SMTP_USER=<smtp-user>`
-- `SMTP_PASSWORD=
-- `SMTP_FROM=<verified-sender-address>`
+## Cookies, origins, and Socket.IO
 
-For mock delivery only:
+- Production CORS compares against the exact `CLIENT_URL`; credentialed wildcard CORS is
+  not appropriate.
+- The `vynora_session` cookie is host-only, `HttpOnly`, `SameSite=Lax`, and `Secure` in
+  production.
+- Prefer HTTPS frontend and API hostnames under the same registrable domain. Do not assume
+  cookies work across unrelated Vercel and `onrender.com` sites or change `SameSite`
+  without security review.
+- Socket.IO authenticates the cookie-backed MongoDB session at connection handshake.
+- A response header saying CSRF is required is not request-side CSRF validation. Do not
+  consider the app production-ready until CSRF enforcement and active-socket revocation
+  behavior are reviewed and tested.
 
-- `EMAIL_PROVIDER=mock`
+## Health and readiness
 
-Do not use `EMAIL_PROVIDER=smtp` until every SMTP variable is supplied and the sender is authorized.
+- Health endpoint: `/health`.
+- Database readiness endpoint: `/api/ready` (returns 503 until MongoDB is connected).
+- Socket.IO path: `/socket.io`.
 
-## CORS and cookies
+The service listens before database initialization. Choose health/readiness behavior based
+on the hosting platform's configuration and verify it in a preview.
 
-- Add each deployed frontend origin to `CLIENT_URL`.
-- Vercel preview domains are handled by the backend's existing Vercel-origin allowance only when deployed as production.
-- `vynora_session` must remain `HttpOnly`, `SameSite=Lax`, and secure over HTTPS.
-- Do not accept user identity from `x-vynora-user-id` or socket `userId` fields.
+## MongoDB and release safety
 
-## Socket.IO
+- Use only the approved existing database and secret-managed connection string.
+- Verify that the MongoDB topology supports the application's transaction use.
+- Review Mongoose auto-index behavior before rollout.
+- Do not drop collections, reset data, or perform destructive migrations as a deployment
+  or rollback step.
 
-- Render must enable WebSocket upgrades.
-- Use the Render HTTPS host for `VITE_SOCKET_URL`.
-- Do not create a second Socket.IO server.
-- The browser sends credentials, and the backend validates the opaque MongoDB session.
-- Polling fallback may remain enabled, but persistent WebSocket support is required for the production real-time experience.
-
-## MongoDB
-
-- Use the existing production cluster and database.
-- Preserve all existing collections and records.
-- Do not drop collections or reset data.
-- Mongoose auto-index can remain enabled for backward-compatible indexes.
-- Add indexes through backward-compatible Mongoose schema changes.
-
-## Health checks
-
-- Health: `/health`
-- Readiness: `/api/ready`
-- Socket.IO: `/socket.io/`
-
-Configure Render readiness against `/api/ready` only after MongoDB connectivity is available.
-
-## Frontend build
+## Build and rollback
 
 ```powershell
-npm install
+npm ci
 npm run build
 ```
 
-Deploy `dist/` as the Vite frontend build output.
-
-## Rollback
-
-1. Restore the previous Vercel deployment.
-2. Restore the previous Render revision.
-3. Verify `/health`, `/api/ready`, and `/socket.io/`.
-4. Do not reset or restore MongoDB unless a reviewed migration explicitly requires it.
-
-## Dependency security
-
-Run `npm audit --omit=dev` before deployment. Upgrade only packages that have compatible patched releases and rerun the full build/test suite after each dependency change.
+For rollback, restore the previous known-good Vercel deployment and Render revision, then
+verify health, readiness, authentication, and Socket.IO behavior with synthetic accounts.
+Do not roll back by resetting MongoDB records.
