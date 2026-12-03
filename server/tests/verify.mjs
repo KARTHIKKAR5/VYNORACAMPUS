@@ -1,5 +1,10 @@
 import http from 'http';
 
+const testPassword = process.env.VYNORA_TEST_PASSWORD;
+if (!testPassword) {
+  throw new Error('VYNORA_TEST_PASSWORD is required for integration tests.');
+}
+
 function request(path, options = {}) {
   return new Promise((resolve, reject) => {
     const opts = {
@@ -62,7 +67,7 @@ async function run() {
   console.log('\n2. User Authentication & Session');
   const loginRes = await request('/auth/login', {
     method: 'POST',
-    body: { email: (process.env.VYNORA_TEST_EMAIL_005 || 'test-user-005@example.invalid'), password: process.env.VYNORA_TEST_PASSWORD }
+    body: { email: 'vynora-demo-001@example.invalid', password: testPassword }
   });
   const cookie = loginRes.headers['set-cookie']?.[0];
   const currentUser = loginRes.data.student;
@@ -135,7 +140,7 @@ async function run() {
     headers: {
       Cookie: (await request('/auth/admin/login', {
         method: 'POST',
-        body: { email: (process.env.VYNORA_TEST_EMAIL_006 || 'test-user-006@example.invalid'), password: process.env.VYNORA_TEST_PASSWORD }
+        body: { email: 'vynora-demo-006@example.invalid', password: testPassword }
       })).headers['set-cookie']?.[0]
     }
   });

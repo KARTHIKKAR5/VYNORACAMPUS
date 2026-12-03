@@ -1,5 +1,10 @@
 import mongoose from 'mongoose';
 import dotenv from 'dotenv';
+const testPassword = process.env.VYNORA_TEST_PASSWORD;
+if (!testPassword) {
+  throw new Error('VYNORA_TEST_PASSWORD is required for integration tests.');
+}
+
 dotenv.config();
 import { User } from '../models/User.mjs';
 import { StudentProfile } from '../models/StudentProfile.mjs';
@@ -33,13 +38,13 @@ async function api(path, options = {}) {
 }
 
 await mongoose.connect(uri);
-const emails = [(process.env.VYNORA_TEST_EMAIL_003 || (process.env.VYNORA_TEST_EMAIL_003 || 'test-user-003@example.invalid')), (process.env.VYNORA_TEST_EMAIL_004 || (process.env.VYNORA_TEST_EMAIL_004 || 'test-user-004@example.invalid'))];
+const emails = ['vynora-demo-007@example.invalid', 'vynora-demo-008@example.invalid'];
 await User.deleteMany({ email: { $in: emails } });
 
 const student = await User.create({
   name: 'Phase One Student',
   email: emails[0],
-  passwordHash: User.hashPassword('PhaseOnePass123!'),
+  passwordHash: User.hashPassword(testPassword),
   role: 'STUDENT',
   authProvider: 'local',
   isVerified: true,
@@ -48,7 +53,7 @@ const student = await User.create({
 const second = await User.create({
   name: 'Phase One Second Student',
   email: emails[1],
-  passwordHash: User.hashPassword('PhaseTwoPass123!'),
+  passwordHash: User.hashPassword(testPassword),
   role: 'STUDENT',
   authProvider: 'local',
   isVerified: true,
@@ -65,7 +70,7 @@ check(unauth.response.status === 401, 'Unauthenticated timetable access is rejec
 const login = await api('/auth/login', {
   method: 'POST',
   headers: { 'Content-Type': 'application/json' },
-  body: JSON.stringify({ email: student.email, password: process.env.VYNORA_TEST_PASSWORD })
+  body: JSON.stringify({ email: student.email, password: testPassword })
 });
 check(login.response.status === 200 && Boolean(login.cookie), 'Student login creates an opaque session');
 
@@ -153,7 +158,7 @@ check(revoked.response.status === 401, 'Revoked session cannot access timetable'
 const relogin = await api('/auth/login', {
   method: 'POST',
   headers: { 'Content-Type': 'application/json' },
-  body: JSON.stringify({ email: student.email, password: process.env.VYNORA_TEST_PASSWORD })
+  body: JSON.stringify({ email: student.email, password: testPassword })
 });
 const reloginHeaders = { Cookie: relogin.cookie };
 const persisted = await api('/timetable/me/weekly', { headers: reloginHeaders });
@@ -162,7 +167,7 @@ check(relogin.response.status === 200 && persisted.data.classes?.length >= 1, 'T
 const secondLogin = await api('/auth/login', {
   method: 'POST',
   headers: { 'Content-Type': 'application/json' },
-  body: JSON.stringify({ email: second.email, password: process.env.VYNORA_TEST_PASSWORD })
+  body: JSON.stringify({ email: second.email, password: testPassword })
 });
 const crossOwner = await api(`/timetable/me/${encodeURIComponent(classId)}`, {
   method: 'DELETE',

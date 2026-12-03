@@ -10,6 +10,11 @@ import { Achievement } from '../models/Achievement.mjs';
 import { DailyQuote } from '../models/DailyQuote.mjs';
 import { Session } from '../models/Session.mjs';
 
+const testPassword = process.env.VYNORA_TEST_PASSWORD;
+if (!testPassword) {
+  throw new Error('VYNORA_TEST_PASSWORD is required for integration tests.');
+}
+
 dotenv.config();
 
 const base = process.env.TEST_API_URL || 'http://127.0.0.1:8787/api/v1';
@@ -49,8 +54,8 @@ try {
       name: 'Real Platform Test',
       email,
       personalEmail: `platform.recovery.${stamp}@example.invalid`,
-      password: process.env.VYNORA_TEST_PASSWORD,
-      confirmPassword: process.env.VYNORA_TEST_PASSWORD,
+      password: testPassword,
+      confirmPassword: testPassword,
       academicProfile: { university: 'SR University', department: 'CSE', year: 'Third year', batch: 'RC1', section: 'A', semester: '5' }
     })
   });
@@ -59,7 +64,7 @@ try {
   const blockedLogin = await api('/auth/login', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ email, password: process.env.VYNORA_TEST_PASSWORD })
+    body: JSON.stringify({ email, password: testPassword })
   });
   check(blockedLogin.response.status === 403, 'Unverified user cannot log in');
 
@@ -82,7 +87,7 @@ try {
   const login = await api('/auth/login', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ email, password: process.env.VYNORA_TEST_PASSWORD })
+    body: JSON.stringify({ email, password: testPassword })
   });
   const headers = { 'Content-Type': 'application/json', Cookie: login.cookie };
   check(login.response.status === 200 && Boolean(login.cookie), 'Verified login creates a session');
@@ -160,7 +165,7 @@ try {
   const reset = await api('/auth/reset-password', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ token: resetToken, password: process.env.VYNORA_TEST_PASSWORD, confirmPassword: process.env.VYNORA_TEST_PASSWORD })
+    body: JSON.stringify({ token: resetToken, password: testPassword, confirmPassword: testPassword })
   });
   check(reset.response.status === 200, 'Password reset succeeds and token is consumed');
 

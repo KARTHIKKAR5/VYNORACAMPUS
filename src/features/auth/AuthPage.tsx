@@ -12,7 +12,7 @@ import {
   Sparkles,
   Info
 } from 'lucide-react';
-import { authApi, usersApi } from '../../services/api';
+import { authApi, getApiBase, usersApi } from '../../services/api';
 import type { StudentSession } from './auth';
 
 type Mode = 'register' | 'login';
@@ -144,8 +144,9 @@ export default function AuthPage({ onAuth }: { onAuth: (student: StudentSession)
     setPending(true);
     try {
       // Backend test / verification of Google config
-      const res = await fetch('/api/v1/auth/google', {
+      const res = await fetch(`${getApiBase()}/auth/google`, {
         method: 'POST',
+        credentials: 'include',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ credential: 'prompt-check' })
       });
@@ -437,7 +438,7 @@ export default function AuthPage({ onAuth }: { onAuth: (student: StudentSession)
                 autoComplete="email"
                 autoCapitalize="none"
                 spellCheck="false"
-                placeholder='student@example.invalid'
+                placeholder="vynora-demo-009@example.invalid"
                 required
               />
             </label>
@@ -604,7 +605,7 @@ export default function AuthPage({ onAuth }: { onAuth: (student: StudentSession)
                 autoComplete="email"
                 autoCapitalize="none"
                 spellCheck="false"
-                placeholder='student@example.invalid'
+                placeholder="vynora-demo-009@example.invalid"
                 required
               />
             </label>
@@ -620,7 +621,7 @@ export default function AuthPage({ onAuth }: { onAuth: (student: StudentSession)
                 autoComplete="email"
                 autoCapitalize="none"
                 spellCheck="false"
-                placeholder='student@example.invalid'
+                placeholder="vynora-demo-010@example.invalid"
               />
             </label>
             <div className="two-fields">

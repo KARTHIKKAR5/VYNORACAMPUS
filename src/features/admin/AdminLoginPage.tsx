@@ -144,7 +144,7 @@ export default function AdminLoginPage({
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder='admin@example.invalid'
+                placeholder="vynora-demo-006@example.invalid"
                 style={{
                   width: '100%',
                   height: 42,
