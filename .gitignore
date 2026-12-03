@@ -1,0 +1,40 @@
+# Environment files
+.env
+.env.*
+!.env.example
+
+# Dependencies
+node_modules/
+/.pnp
+.pnp.js
+
+# Production build outputs
+dist/
+build/
+coverage/
+uploads/
+uploads/private/
+*.tsbuildinfo
+*.log
+
+# Local data and credentials
+server/data/*.json
+*.pem
+*.key
+*.sqlite
+*.db
+
+
+# IDE & system
+.DS_Store
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+.vscode/
+.idea/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
