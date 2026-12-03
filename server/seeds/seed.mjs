@@ -34,11 +34,11 @@ export async function seedDatabase() {
   // 1. Seed Users
   // Privileged accounts are never created from application seeds.
 
-  let aarav = await User.findOne({ email: 'demo-user-1@example.invalid' });
+  let aarav = await User.findOne({ email: 'vynora-demo-001@example.invalid' });
   if (!aarav) {
     aarav = await User.create({
       name: 'Demo Campus User 1',
-      email: 'demo-user-1@example.invalid',
+      email: 'vynora-demo-001@example.invalid',
       passwordHash: User.hashPassword(demoPassword),
       role: 'STUDENT',
       isVerified: true,
@@ -57,14 +57,14 @@ export async function seedDatabase() {
       interest: 'Building useful campus tools and system engineering',
       bio: 'CSE Third year student focusing on clean system architecture and distributed campus apps.'
     });
-    console.info('[Seed] Created student Demo Campus User 1 (demo-user-1@example.invalid)');
+    console.info('[Seed] Created demo account');
   }
 
-  let nisha = await User.findOne({ email: 'demo-user-2@example.invalid' });
+  let nisha = await User.findOne({ email: 'vynora-demo-002@example.invalid' });
   if (!nisha) {
     nisha = await User.create({
       name: 'Demo Campus User 2',
-      email: 'demo-user-2@example.invalid',
+      email: 'vynora-demo-002@example.invalid',
       passwordHash: User.hashPassword(demoPassword),
       role: 'CLUB_HEAD',
       isVerified: true,
@@ -83,14 +83,14 @@ export async function seedDatabase() {
       interest: 'Designing for everyday friction and mobile interfaces',
       bio: 'Club Head of GDSC & Product Guild. Passionate about accessible user research.'
     });
-    console.info('[Seed] Created Club Head Demo Campus User 2 (demo-user-2@example.invalid)');
+    console.info('[Seed] Created demo account');
   }
 
-  let kabir = await User.findOne({ email: 'demo-user-3@example.invalid' });
+  let kabir = await User.findOne({ email: 'vynora-demo-003@example.invalid' });
   if (!kabir) {
     kabir = await User.create({
       name: 'Demo Campus User 3',
-      email: 'demo-user-3@example.invalid',
+      email: 'vynora-demo-003@example.invalid',
       passwordHash: User.hashPassword(demoPassword),
       role: 'STUDENT',
       isVerified: true,
@@ -111,11 +111,11 @@ export async function seedDatabase() {
     });
   }
 
-  let sana = await User.findOne({ email: 'demo-user-4@example.invalid' });
+  let sana = await User.findOne({ email: 'vynora-demo-004@example.invalid' });
   if (!sana) {
     sana = await User.create({
       name: 'Demo Campus User 4',
-      email: 'demo-user-4@example.invalid',
+      email: 'vynora-demo-004@example.invalid',
       passwordHash: User.hashPassword(demoPassword),
       role: 'STUDENT',
       isVerified: true,
@@ -136,11 +136,11 @@ export async function seedDatabase() {
     });
   }
 
-  let faculty = await User.findOne({ email: 'demo-user-5@example.invalid' });
+  let faculty = await User.findOne({ email: 'vynora-demo-005@example.invalid' });
   if (!faculty) {
     faculty = await User.create({
       name: 'Demo Campus User 5',
-      email: 'demo-user-5@example.invalid',
+      email: 'vynora-demo-005@example.invalid',
       passwordHash: User.hashPassword(demoPassword),
       role: 'STUDENT',
       isVerified: true,
@@ -213,7 +213,7 @@ export async function seedDatabase() {
         title: 'SR University Mid-Semester Examination Schedule Published',
         body: 'The official schedule for Mid-Semester examinations (October 2026) is now published. Please review your respective batch course codes and report room conflicts immediately to the Controller of Examinations.',
         authorId: faculty._id,
-        authorName: 'Dr. V. Raman',
+        authorName: 'Demo Campus User',
         category: 'IMPORTANT_NOTICE',
         priority: 'URGENT',
         isOfficial: true,
@@ -223,7 +223,7 @@ export async function seedDatabase() {
         title: 'GDSC Solution Challenge 2026: Team Formation & Ideation',
         body: 'Join us this Friday at 5:00 PM in the Central Library Pods for the Solution Challenge launch. Mentors will be available to help form interdisciplinary teams.',
         authorId: nisha._id,
-        authorName: 'Demo Campus User 2',
+        authorName: 'Demo Campus User',
         clubId: gdsc._id,
         clubName: gdsc.name,
         category: 'WORKSHOP',
@@ -235,7 +235,7 @@ export async function seedDatabase() {
         title: 'Quiet Hours Sensor Deployment Complete at CSE Block',
         body: 'Real-time occupancy sensors have been installed in CSE-214 and Library Pod 06. Check live seat availability directly in Vynora Campus Services.',
         authorId: sana._id,
-        authorName: 'Demo Campus User 4',
+        authorName: 'Demo Campus User',
         clubId: robotics._id,
         clubName: robotics.name,
         category: 'OPPORTUNITY',
@@ -309,7 +309,7 @@ export async function seedDatabase() {
         name: 'Orbit — Campus Mobility',
         about: 'A smarter way to share rides, find shuttle timings and report last-mile gaps across the campus perimeter.',
         ownerId: nisha._id,
-        ownerName: 'Demo Campus User 2',
+        ownerName: 'Demo Campus User',
         skills: ['React', 'Figma', 'Maps', 'Geolocation'],
         membersCount: 3,
         maxMembers: 5,
@@ -321,7 +321,7 @@ export async function seedDatabase() {
         name: 'Quiet Hours',
         about: 'Live room availability for focused study spaces across campus using lightweight IoT sensors and student validation.',
         ownerId: sana._id,
-        ownerName: 'Demo Campus User 4',
+        ownerName: 'Demo Campus User',
         skills: ['Python', 'IoT', 'UI/UX', 'FastAPI'],
         membersCount: 2,
         maxMembers: 4,
@@ -333,7 +333,7 @@ export async function seedDatabase() {
         name: 'Papertrail',
         about: 'A focused, peer-reviewed archive for semester past papers, revision notes, and course study guides.',
         ownerId: aarav._id,
-        ownerName: 'Demo Campus User 1',
+        ownerName: 'Demo Campus User',
         skills: ['React', 'Content', 'TypeScript'],
         membersCount: 4,
         maxMembers: 4,
@@ -353,7 +353,7 @@ export async function seedDatabase() {
         title: 'Need someone who knows Figma to help untangle our hackathon flow.',
         body: 'We have a working mobility prototype for Orbit, but our user journey is all over the place. Looking for a 30-minute critique today.',
         authorId: nisha._id,
-        authorName: 'Demo Campus User 2',
+        authorName: 'Demo Campus User',
         authorDept: 'Design',
         topic: 'Hackathons',
         category: 'HELP REQUEST · HACKATHON',
@@ -366,7 +366,7 @@ export async function seedDatabase() {
         title: 'Anyone have a concise explanation for vector databases before tonight’s AI club session?',
         body: 'Looking for a resource or a quick primer on embeddings, cosine similarity, and FAISS indexing, not a full course.',
         authorId: kabir._id,
-        authorName: 'Demo Campus User 3',
+        authorName: 'Demo Campus User',
         authorDept: 'Computer Science',
         topic: 'Coding',
         category: 'STUDY QUERY',
@@ -379,7 +379,7 @@ export async function seedDatabase() {
         title: 'Quiet Hours is looking for a backend teammate.',
         body: 'We’re mapping the quietest places to work with room sensors and student reports. Looking for someone with basic FastAPI or Node knowledge.',
         authorId: sana._id,
-        authorName: 'Demo Campus User 4',
+        authorName: 'Demo Campus User',
         authorDept: 'Electronics',
         topic: 'Projects',
         category: 'TEAM ROLE',
@@ -408,11 +408,11 @@ export async function seedDatabase() {
   const countResources = await Resource.countDocuments();
   if (countResources === 0) {
     await Resource.insertMany([
-      { title: 'DBMS: Query patterns that actually come up', subject: 'Database Systems', format: 'Notes', authorId: aarav._id, authorName: 'Demo Campus User 1' },
-      { title: 'Operating systems — past papers 2022–25', subject: 'Operating Systems', format: 'PDF', authorId: nisha._id, authorName: 'Demo Campus User 2' },
-      { title: 'Figma handoff checklist for developers', subject: 'Product Studio', format: 'Guide', authorId: kabir._id, authorName: 'Demo Campus User 3' },
-      { title: 'Computer networks lab walkthrough', subject: 'Networks', format: 'Lab material', authorId: sana._id, authorName: 'Demo Campus User 4' },
-      { title: 'Deep Learning & Neural Nets Lab Manual', subject: 'AI & Machine Learning', format: 'PDF', authorId: aarav._id, authorName: 'Demo Campus User 1' }
+      { title: 'DBMS: Query patterns that actually come up', subject: 'Database Systems', format: 'Notes', authorId: aarav._id, authorName: 'Demo Campus User' },
+      { title: 'Operating systems — past papers 2022–25', subject: 'Operating Systems', format: 'PDF', authorId: nisha._id, authorName: 'Demo Campus User' },
+      { title: 'Figma handoff checklist for developers', subject: 'Product Studio', format: 'Guide', authorId: kabir._id, authorName: 'Demo Campus User' },
+      { title: 'Computer networks lab walkthrough', subject: 'Networks', format: 'Lab material', authorId: sana._id, authorName: 'Demo Campus User' },
+      { title: 'Deep Learning & Neural Nets Lab Manual', subject: 'AI & Machine Learning', format: 'PDF', authorId: aarav._id, authorName: 'Demo Campus User' }
     ]);
     console.info('[Seed] Inserted study resources.');
   }

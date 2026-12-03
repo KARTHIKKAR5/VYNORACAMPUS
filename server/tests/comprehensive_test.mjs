@@ -1,5 +1,10 @@
 import http from 'http';
 
+const testPassword = process.env.VYNORA_TEST_PASSWORD;
+if (!testPassword) {
+  throw new Error('VYNORA_TEST_PASSWORD is required for integration tests.');
+}
+
 function request(path, options = {}) {
   return new Promise((resolve, reject) => {
     const opts = {
@@ -68,8 +73,8 @@ async function run() {
     method: 'POST',
     body: {
       name: 'Duplicate Test',
-      email: (process.env.VYNORA_TEST_EMAIL_001 || (process.env.VYNORA_TEST_EMAIL_001 || 'test-user-001@example.invalid')), // Existing email
-      password: process.env.VYNORA_TEST_PASSWORD,
+      email: 'vynora-demo-001@example.invalid', // Existing email
+      password: testPassword,
       academicProfile: { university: 'SR University', department: 'Computer Science', year: 'Third year' },
       interests: ['Coding & Software Development']
     }
@@ -79,7 +84,7 @@ async function run() {
   // Test 1.3: Duplicate Event Prevention
   const adminLoginForEvent = await request('/auth/admin/login', {
     method: 'POST',
-    body: { email: (process.env.VYNORA_TEST_EMAIL_002 || (process.env.VYNORA_TEST_EMAIL_002 || 'test-user-002@example.invalid')), password: process.env.VYNORA_TEST_PASSWORD }
+    body: { email: 'vynora-demo-006@example.invalid', password: testPassword }
   });
   const dupEvent = await request('/events', {
     method: 'POST',
@@ -114,8 +119,8 @@ async function run() {
   const studentLogin = await request('/auth/login', {
     method: 'POST',
     body: {
-      email: (process.env.VYNORA_TEST_EMAIL_001 || (process.env.VYNORA_TEST_EMAIL_001 || 'test-user-001@example.invalid')),
-      password: process.env.VYNORA_TEST_PASSWORD
+      email: 'vynora-demo-001@example.invalid',
+      password: testPassword
     }
   });
   assert(studentLogin.status === 200 && Boolean(studentLogin.data.student), `Student login succeeds with verified credentials (${studentLogin.data?.student?.email})`);
@@ -136,7 +141,7 @@ async function run() {
   // Test 3.1: Profile update with structured interests, year, department
   const studentRelogin = await request('/auth/login', {
     method: 'POST',
-    body: { email: (process.env.VYNORA_TEST_EMAIL_001 || (process.env.VYNORA_TEST_EMAIL_001 || 'test-user-001@example.invalid')), password: process.env.VYNORA_TEST_PASSWORD }
+    body: { email: 'vynora-demo-001@example.invalid', password: testPassword }
   });
   const activeStudentCookie = studentRelogin.cookies?.[0];
   const updateRes = await request('/users/me', {
@@ -175,8 +180,8 @@ async function run() {
   const studentAdminAttempt = await request('/auth/admin/login', {
     method: 'POST',
     body: {
-      email: (process.env.VYNORA_TEST_EMAIL_001 || (process.env.VYNORA_TEST_EMAIL_001 || 'test-user-001@example.invalid')),
-      password: process.env.VYNORA_TEST_PASSWORD
+      email: 'vynora-demo-001@example.invalid',
+      password: testPassword
     }
   });
   assert(studentAdminAttempt.status === 403, `Non-admin account blocked from /auth/admin/login with 403 Forbidden (${studentAdminAttempt.data?.error})`);
@@ -185,8 +190,8 @@ async function run() {
   const badAdminAttempt = await request('/auth/admin/login', {
     method: 'POST',
     body: {
-      email: (process.env.VYNORA_TEST_EMAIL_002 || (process.env.VYNORA_TEST_EMAIL_002 || 'test-user-002@example.invalid')),
-      password: process.env.VYNORA_TEST_PASSWORD
+      email: 'vynora-demo-006@example.invalid',
+      password: testPassword
     }
   });
   assert(badAdminAttempt.status === 401, 'Invalid admin password rejected with 401 Unauthorized');
@@ -195,8 +200,8 @@ async function run() {
   const validAdminLogin = await request('/auth/admin/login', {
     method: 'POST',
     body: {
-      email: (process.env.VYNORA_TEST_EMAIL_002 || (process.env.VYNORA_TEST_EMAIL_002 || 'test-user-002@example.invalid')),
-      password: process.env.VYNORA_TEST_PASSWORD
+      email: 'vynora-demo-006@example.invalid',
+      password: testPassword
     }
   });
   assert(validAdminLogin.status === 200 && validAdminLogin.data?.admin?.role === 'ADMIN', 'Legitimate administrator authenticated via separate admin gateway');

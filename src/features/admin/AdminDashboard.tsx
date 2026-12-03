@@ -286,7 +286,7 @@ export default function AdminDashboard({ onExit }: { onExit: () => void }) {
             >
               ADMIN PRIVILEGED GATEWAY
             </span>
-            <span style={{ fontSize: 12, opacity: 0.85 }}>Server Verified RBAC · Session: admin@example.invalid</span>
+            <span style={{ fontSize: 12, opacity: 0.85 }}>Server Verified RBAC · Session: vynora-demo-006@example.invalid</span>
           </div>
           <h1 style={{ margin: 0, fontSize: 24, fontFamily: 'Fraunces, serif', fontWeight: 700, color: '#ffffff' }}>
             Vynora Administration Command Center
